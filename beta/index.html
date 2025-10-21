@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATIQ — Effortless Food Logging</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(160deg, #fff7f0 0%, #ffebdc 45%, #ffdac0 100%);
+            color: #2c130a;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 5vw, 4rem);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+            font-size: 1.1rem;
+            letter-spacing: 0.01em;
+            color: #2d130a;
+            opacity: 0;
+            animation: fadeInUp 0.7s ease-out 0.1s forwards;
+        }
+
+        .logo img {
+            width: 72px;
+            height: auto;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: clamp(2rem, 6vw, 4rem);
+            align-items: start;
+            margin-top: clamp(2rem, 6vw, 4rem);
+        }
+
+        .hero-copy {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(1.5rem, 4vw, 2.5rem);
+        }
+
+        .eyebrow {
+            font-weight: 500;
+            font-size: 1.05rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.85rem;
+            border-radius: 999px;
+            background: rgba(187, 64, 24, 0.12);
+            color: #bb4018;
+            width: fit-content;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out 0.15s forwards;
+        }
+
+        .headline {
+            font-size: clamp(2.5rem, 6vw, 3.75rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out 0.25s forwards;
+        }
+
+        .headline-subtext {
+            display: block;
+            font-family: 'Baloo 2', 'Comic Neue', cursive;
+            font-size: clamp(1.35rem, 3vw, 2rem);
+            font-weight: 500;
+            color: #aa421a;
+            letter-spacing: 0.01em;
+            margin-top: clamp(0.45rem, 1.5vw, 0.85rem);
+        }
+
+        .subheadline {
+            font-size: clamp(1.15rem, 2.6vw, 1.35rem);
+            color: #4c2a20;
+            max-width: 520px;
+            opacity: 0.9;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out 0.35s forwards;
+        }
+
+        .feature-list {
+            list-style: none;
+            display: grid;
+            gap: 0.75rem;
+            margin-top: -0.5rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out 0.45s forwards;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+            font-size: 1.05rem;
+        }
+
+        .feature-list li::before {
+            content: "✅";
+            flex-shrink: 0;
+        }
+
+        .beta-invite {
+            font-weight: 500;
+            margin-top: 1rem;
+            font-size: 1.05rem;
+            color: #bb4018;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out 0.55s forwards;
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(18px);
+            border-radius: 24px;
+            padding: clamp(1.75rem, 4vw, 2.5rem);
+            border: 1px solid rgba(194, 94, 38, 0.15);
+            box-shadow: 0 32px 50px -28px rgba(112, 52, 18, 0.35);
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out 0.4s forwards;
+        }
+
+        .form-card h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.5rem;
+            color: #0d1b1e;
+        }
+
+        form {
+            display: grid;
+            gap: 1.1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 0.35rem;
+            color: #5e3124;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border-radius: 12px;
+            border: 1.5px solid rgba(124, 58, 32, 0.18);
+            background: rgba(255, 253, 250, 0.9);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border 0.25s ease, box-shadow 0.25s ease;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #d95421;
+            box-shadow: 0 0 0 4px rgba(217, 84, 33, 0.18);
+        }
+
+        .cta-button {
+            width: 100%;
+            padding: 1.05rem 1.25rem;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #ff8260 0%, #d95421 100%);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 1.05rem;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+        }
+
+        .cta-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 28px -18px rgba(128, 45, 18, 0.55);
+        }
+
+        .cta-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
+
+        .success-message {
+            display: none;
+            margin-top: 0.75rem;
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            background: rgba(217, 84, 33, 0.12);
+            color: #a53610;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        footer {
+            padding: 2rem clamp(1.5rem, 5vw, 4rem);
+            font-size: 0.95rem;
+            color: rgba(64, 32, 18, 0.65);
+            text-align: center;
+            display: grid;
+            gap: 0.4rem;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <img src="../text26.png" alt="ATIQ">
+        </div>
+
+        <section class="hero">
+            <div class="hero-copy">
+                <span class="eyebrow">🥗 Effortless Food Logging</span>
+                <h1 class="headline">
+                    Fitness starts with diet.
+                    <span class="headline-subtext">Tracking calories shouldn't feel like work.</span>
+                </h1>
+                <p class="subheadline">
+                    Snap a photo or speak naturally — ATIQ handles the rest. We detect what you ate, how much, and log it instantly so you stay consistent without thinking about it.
+                </p>
+                <ul class="feature-list" aria-label="Beta feature highlights">
+                    <li>Detects food & quantity automatically</li>
+                    <li>Accurate calorie calculation</li>
+                    <li>Logs meals in seconds</li>
+                </ul>
+                <p class="beta-invite">Join our early beta below 👇</p>
+            </div>
+
+            <aside class="form-card" aria-label="Join the ATIQ beta">
+                <h2>Join the Beta</h2>
+                <form id="betaForm" novalidate>
+                    <div>
+                        <label for="nameInput">Name</label>
+                        <input type="text" id="nameInput" name="name" placeholder="Jamie Smith" required autocomplete="name">
+                    </div>
+                    <div>
+                        <label for="contactInput">Email / Phone</label>
+                        <input type="text" id="contactInput" name="contact" placeholder="you@example.com" required autocomplete="email">
+                    </div>
+                    <div>
+                        <label for="goalSelect">What's your fitness goal?</label>
+                        <select id="goalSelect" name="goal" required>
+                            <option value="" disabled selected>Select one</option>
+                            <option value="lose-fat">Lose fat</option>
+                            <option value="build-muscle">Build muscle</option>
+                            <option value="maintain">Maintain</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="referrerSelect">How did you hear about ATIQ?</label>
+                        <select id="referrerSelect" name="referrer" required>
+                            <option value="" disabled selected>Select one</option>
+                            <option value="instagram">Instagram</option>
+                            <option value="trainer">Trainer</option>
+                            <option value="friend">Friend</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="cta-button">Join the Beta →</button>
+                    <div class="success-message" id="successMessage">
+                        You're on the list! We'll reach out soon.
+                    </div>
+                </form>
+            </aside>
+        </section>
+    </div>
+
+    <footer>
+        <div>Built by ATIQ — the AI that tracks, plans, and keeps you consistent.</div>
+        <div>© 2025 ATIQ Technologies</div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBAKAps8nRp9r-NlXNgsWD7XwLdIiP0lJo",
+            authDomain: "atiq-landing-page.firebaseapp.com",
+            projectId: "atiq-landing-page",
+            storageBucket: "atiq-landing-page.firebasestorage.app",
+            messagingSenderId: "343314361432",
+            appId: "1:343314361432:web:7266960b757d75ed772e2d",
+            measurementId: "G-0V5VRW05J2"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const betaForm = document.getElementById('betaForm');
+        const submitButton = betaForm.querySelector('.cta-button');
+        const successMessage = document.getElementById('successMessage');
+
+        betaForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            if (!betaForm.checkValidity()) {
+                betaForm.reportValidity();
+                return;
+            }
+
+            const formData = {
+                name: betaForm.name.value.trim(),
+                contact: betaForm.contact.value.trim(),
+                goal: betaForm.goal.value,
+                referrer: betaForm.referrer.value,
+                createdAt: serverTimestamp(),
+                userAgent: navigator.userAgent,
+                referrerUrl: document.referrer || 'direct'
+            };
+
+            const originalText = submitButton.textContent;
+            submitButton.textContent = 'Submitting...';
+            submitButton.disabled = true;
+
+            try {
+                await addDoc(collection(db, 'beta_waitlist'), formData);
+                successMessage.classList.add('show');
+                betaForm.reset();
+
+                submitButton.textContent = 'Submitted!';
+                submitButton.style.background = 'linear-gradient(135deg, #d95421 0%, #b14318 100%)';
+            } catch (error) {
+                console.error('Error adding document:', error);
+                submitButton.textContent = 'Try again';
+                submitButton.disabled = false;
+
+                setTimeout(() => {
+                    submitButton.textContent = originalText;
+                }, 2200);
+            }
+        });
+    </script>
+</body>
+</html>
