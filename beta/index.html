@@ -54,16 +54,20 @@
 
         .hero {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
             gap: clamp(2rem, 6vw, 4rem);
-            align-items: start;
+            align-items: stretch;
             margin-top: clamp(2rem, 6vw, 4rem);
         }
 
         .hero-copy {
             display: flex;
             flex-direction: column;
-            gap: clamp(1.35rem, 3.5vw, 2rem);
+            align-items: flex-start;
+            text-align: left;
+            max-width: 460px;
+            width: 100%;
+            gap: clamp(1.4rem, 3.8vw, 2.6rem);
         }
 
         .eyebrow {
@@ -93,65 +97,11 @@
         .headline-subtext {
             display: block;
             font-family: 'Baloo 2', 'Comic Neue', cursive;
-            font-size: clamp(1.35rem, 3vw, 2rem);
+            font-size: clamp(1.25rem, 2.5vw, 1.75rem);
             font-weight: 500;
             color: #aa421a;
             letter-spacing: 0.01em;
-            margin-top: clamp(0.45rem, 1.5vw, 0.85rem);
-        }
-
-        .subheadline {
-            font-size: clamp(1.15rem, 2.6vw, 1.35rem);
-            color: #4c2a20;
-            max-width: 520px;
-            opacity: 0.9;
-            opacity: 0;
-            animation: fadeInUp 0.8s ease-out 0.35s forwards;
-        }
-
-        .feature-list {
-            list-style: none;
-            display: grid;
-            gap: 0.65rem;
-            width: 100%;
-            margin: 0;
-            padding: 0;
-        }
-
-        .phone-showcase .feature-list {
-            opacity: 0;
-            animation: fadeInUp 0.8s ease-out 0.6s forwards;
-            max-width: 320px;
-            text-align: left;
-        }
-
-        .feature-list li {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.65rem;
-            font-size: 1rem;
-            line-height: 1.45;
-            background: rgba(255, 255, 255, 0.78);
-            border-radius: 16px;
-            padding: 0.75rem 0.9rem;
-            border: 1px solid rgba(217, 84, 33, 0.15);
-            box-shadow: 0 10px 18px -16px rgba(128, 45, 18, 0.35);
-        }
-
-        .feature-list li::before {
-            content: "✅";
-            flex-shrink: 0;
-            font-size: 1.05rem;
-            margin-top: 0.05rem;
-        }
-
-        .beta-invite {
-            font-weight: 500;
-            margin-top: 1rem;
-            font-size: 1.05rem;
-            color: #bb4018;
-            opacity: 0;
-            animation: fadeInUp 0.8s ease-out 0.4s forwards;
+            margin-top: clamp(0.4rem, 1.2vw, 0.75rem);
         }
 
         .phone-showcase {
@@ -159,20 +109,20 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-self: center;
+            align-self: flex-start;
             width: min(360px, 100%);
-            gap: clamp(1.25rem, 3vw, 1.85rem);
-            padding: clamp(1.5rem, 4vw, 2.5rem);
-            background: rgba(255, 253, 250, 0.7);
+            margin: 0;
+            padding: clamp(1.6rem, 4vw, 2.3rem);
+            background: rgba(255, 253, 250, 0.75);
             border-radius: 32px;
-            border: 1px solid rgba(186, 90, 40, 0.12);
-            box-shadow: 0 32px 50px -30px rgba(154, 76, 32, 0.38);
+            border: 1px solid rgba(186, 90, 40, 0.14);
+            box-shadow: 0 26px 46px -32px rgba(154, 76, 32, 0.38);
             opacity: 0;
-            animation: fadeInUp 0.8s ease-out 0.48s forwards;
+            animation: fadeInUp 0.8s ease-out 0.45s forwards;
         }
 
         .phone-showcase img {
-            width: min(320px, 100%);
+            width: min(100%, 320px);
             height: auto;
             border-radius: 28px;
             box-shadow: 0 24px 40px -28px rgba(20, 15, 10, 0.45);
@@ -183,6 +133,8 @@
             backdrop-filter: blur(18px);
             border-radius: 24px;
             padding: clamp(1.75rem, 4vw, 2.5rem);
+            width: min(100%, 420px);
+            justify-self: end;
             border: 1px solid rgba(194, 94, 38, 0.15);
             box-shadow: 0 32px 50px -28px rgba(112, 52, 18, 0.35);
             opacity: 0;
@@ -289,17 +241,23 @@
             }
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
             .form-card {
                 padding: 1.5rem;
+                max-width: 520px;
+                margin: 0 auto;
+                justify-self: center;
             }
 
             .phone-showcase {
-                padding: 1.35rem;
-            }
-
-            .feature-list li {
-                font-size: 0.95rem;
+                padding: 1.2rem;
+                width: 100%;
+                margin: 0 auto;
+                align-self: center;
             }
         }
     </style>
@@ -312,24 +270,13 @@
 
         <section class="hero">
             <div class="hero-copy">
-                <span class="eyebrow">🥗 ATIQ — Effortless Food Logging</span>
                 <h1 class="headline">
                     Fitness starts with diet.
                     <span class="headline-subtext">Tracking calories shouldn't feel like work.</span>
                 </h1>
-                <p class="subheadline">
-                    Snap a photo or speak naturally — ATIQ handles the rest. We detect what you ate, how much, and log it instantly so you stay consistent without thinking about it.
-                </p>
-                <p class="beta-invite">Join our early beta below 👇</p>
-            </div>
-
-            <div class="phone-showcase">
-                <img src="../phone_mockup.png" alt="ATIQ app mockup showing a colorful fruit bowl with text highlighting automatic food detection, accurate calorie calculation, and quick meal logging.">
-                <ul class="feature-list" aria-label="Beta feature highlights">
-                    <li>Detects food & quantity automatically</li>
-                    <li>Accurate calorie calculation</li>
-                    <li>Logs meals in seconds</li>
-                </ul>
+                <div class="phone-showcase">
+                    <img src="../phone_mockup.png" alt="ATIQ app mockup showing a colorful fruit bowl with text highlighting automatic food detection, accurate calorie calculation, and quick meal logging.">
+                </div>
             </div>
 
             <aside class="form-card" aria-label="Join the ATIQ beta">
@@ -372,7 +319,7 @@
     </div>
 
     <footer>
-        <div>Built by ATIQ — the AI that tracks, plans, and keeps you consistent.</div>
+        <div>Built by ATIQ.</div>
         <div>© 2025 ATIQ Technologies</div>
     </footer>
 
