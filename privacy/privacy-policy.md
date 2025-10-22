@@ -47,7 +47,7 @@ All data listed above is stored securely with our cloud service providers. We do
 
 ## 7. Children’s Privacy
 
-- ATIQ is not intended for individuals under the age of 13. We do not knowingly collect personal information from children.
+- ATIQ is not intended for individuals under the age of 18. We do not knowingly collect personal information from children.
 - If you believe that a child has provided us with personal information, please contact us at [info@atiq.ai](mailto:info@atiq.ai) so we can promptly delete it.
 
 ## 8. Contact Us
