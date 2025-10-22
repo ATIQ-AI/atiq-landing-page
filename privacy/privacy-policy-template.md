@@ -64,14 +64,14 @@ Example:
 
 ### **6. Contact**
 
-> For any questions or requests regarding privacy, contact us at: **[dev@atiq.ai](mailto:dev@atiq.ai)**
+- For any questions or requests regarding privacy, contact us at: **[info@atiq.ai](mailto:info@atiq.ai)**
 
 ---
 
 ### **7. Updates to This Policy**
 
-> This policy may be updated as ATIQ evolves.
-> Updates will be reflected on this page with a new “Last Updated” date.
+- This policy may be updated as ATIQ evolves.
+- Updates will be reflected on this page with a new “Last Updated” date.
 
 ---
 
