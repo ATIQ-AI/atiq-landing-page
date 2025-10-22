@@ -61,6 +61,13 @@
       const statusNode = document.getElementById("status");
 
       async function loadPolicy() {
+        if (window.location.protocol === "file:") {
+          statusNode.textContent =
+            "To view the privacy policy, please run a local web server (e.g., `python -m http.server`) and access this page over http:// or https://.";
+          statusNode.className = "error";
+          return;
+        }
+
         try {
           const response = await fetch("privacy-policy.md", { cache: "no-cache" });
 
