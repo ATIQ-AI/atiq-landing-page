@@ -48,7 +48,7 @@
             line-height: 1.6;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
-            cursor: crosshair;
+            cursor: default;
         }
 
         h1, h2, h3, h4 {
@@ -396,20 +396,62 @@
             background: #EBE7DE;
         }
         
-        .email-form {
+        .signup-form {
             display: flex;
-            gap: 10px;
+            flex-direction: column;
+            gap: 1rem;
             max-width: 400px;
             margin: 2rem auto;
         }
-        
-        input[type="email"] {
-            flex: 1;
+
+        .signup-form input {
             padding: 1rem;
             background: transparent;
             border: 1px solid var(--text-main);
             font-family: var(--font-mono);
             outline: none;
+            width: 100%;
+            color: var(--text-main);
+        }
+
+        .signup-form input:focus {
+            border-color: var(--accent);
+        }
+
+        .signup-form input::-webkit-contacts-auto-fill-button {
+            display: none !important;
+        }
+
+        .signup-form input::-webkit-credentials-auto-fill-button {
+            display: none !important;
+        }
+
+        .signup-form input[readonly] {
+            background: var(--surface-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .referrer-field {
+            display: none;
+        }
+
+        .referrer-field.visible {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .referrer-warning {
+            display: none;
+            color: var(--accent);
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        .referrer-warning.visible {
+            display: block;
         }
 
         .form-message {
@@ -442,7 +484,7 @@
 
     <nav>
         <div class="container nav-inner">
-            <div class="logo">ATIQ.</div>
+            <div class="logo">ATIQ</div>
             <div class="flex">
                 <a href="#how" class="btn">How it works</a>
                 <a href="#join" class="btn btn-accent">Beta Access</a>
@@ -562,16 +604,22 @@
             <div class="container reveal-up">
                 <span class="badge" style="margin-bottom: 1rem;">Limited Beta</span>
                 <h2 style="font-size: 4rem; margin-bottom: 1rem;">Take control.</h2>
-                <p style="margin: 0 auto;">Join the waitlist.</p>
-                
-                <form id="waitlist-form" class="email-form">
-                    <input type="email" name="email" placeholder="enter your email..." required>
-                    <button type="submit" class="btn btn-accent">Request Access</button>
+                <p style="margin: 0 auto;">Join the beta program.</p>
+
+                <form id="signup-form" class="signup-form">
+                    <div class="referrer-field" id="referrer-container">
+                        <input type="text" name="referrer" id="referrer-input" placeholder="Referred by...">
+                        <div class="referrer-warning" id="referrer-warning">Unknown referrer - you can still sign up</div>
+                    </div>
+                    <input type="text" name="name" placeholder="Your name" required>
+                    <input type="tel" name="phone" placeholder="Phone number" required>
+                    <input type="email" name="email" placeholder="Email address" required>
+                    <button type="submit" class="btn btn-accent" style="width: 100%;">Join Beta</button>
                 </form>
                 <div class="form-message" data-form-status aria-live="polite"></div>
-                
+
                 <div style="margin-top: 2rem; opacity: 0.6; font-size: 0.8rem;">
-                    No credit card required • Cancel anytime
+                    No credit card required • We'll reach out via WhatsApp
                 </div>
             </div>
         </section>
@@ -579,7 +627,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
-        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, doc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBAKAps8nRp9r-NlXNgsWD7XwLdIiP0lJo",
@@ -594,46 +642,118 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        const waitlistForm = document.getElementById('waitlist-form');
-        const statusEl = document.querySelector('[data-form-status]');
-        const emailInput = waitlistForm?.querySelector('input[type="email"]');
-        const submitButton = waitlistForm?.querySelector('button[type="submit"]');
+        // Track referrer state
+        let nutritionistUid = null;
+        let nutritionistName = null;
 
-        if (waitlistForm && emailInput && submitButton && statusEl) {
-            waitlistForm.addEventListener('submit', async (event) => {
+        // DOM elements
+        const signupForm = document.getElementById('signup-form');
+        const statusEl = document.querySelector('[data-form-status]');
+        const referrerContainer = document.getElementById('referrer-container');
+        const referrerInput = document.getElementById('referrer-input');
+        const referrerWarning = document.getElementById('referrer-warning');
+        const submitButton = signupForm?.querySelector('button[type="submit"]');
+
+        // Parse URL params and fetch nutritionist
+        async function initReferrer() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const refParam = urlParams.get('ref');
+
+            if (!refParam) {
+                // No ref param - hide referrer field
+                return;
+            }
+
+            // Show referrer field
+            referrerContainer.classList.add('visible');
+
+            try {
+                const nutritionistDoc = await getDoc(doc(db, 'nutritionists', refParam));
+
+                if (nutritionistDoc.exists()) {
+                    // Valid UID - prefill and make readonly
+                    const data = nutritionistDoc.data();
+                    nutritionistUid = refParam;
+                    nutritionistName = data.name;
+                    referrerInput.value = `Referred by ${data.name}`;
+                    referrerInput.readOnly = true;
+
+                    // Auto-scroll to form
+                    setTimeout(() => {
+                        document.getElementById('join')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 10);
+                } else {
+                    // Invalid UID - show warning, keep editable
+                    referrerWarning.classList.add('visible');
+                    referrerInput.placeholder = 'Enter referrer name (optional)';
+                }
+            } catch (error) {
+                console.error('Error fetching nutritionist:', error);
+                // On error, show warning and keep editable
+                referrerWarning.classList.add('visible');
+                referrerInput.placeholder = 'Enter referrer name (optional)';
+            }
+        }
+
+        // Initialize on page load
+        initReferrer();
+
+        // Form submission
+        if (signupForm && submitButton && statusEl) {
+            signupForm.addEventListener('submit', async (event) => {
                 event.preventDefault();
-                const email = emailInput.value.trim();
-                if (!email) return;
+
+                const nameInput = signupForm.querySelector('input[name="name"]');
+                const phoneInput = signupForm.querySelector('input[name="phone"]');
+                const emailInput = signupForm.querySelector('input[name="email"]');
+
+                const clientName = nameInput.value.trim();
+                const clientPhone = phoneInput.value.trim();
+                const clientEmail = emailInput.value.trim();
+
+                if (!clientName || !clientPhone || !clientEmail) return;
 
                 submitButton.disabled = true;
                 submitButton.textContent = 'Joining...';
                 statusEl.textContent = '';
                 statusEl.className = 'form-message';
 
+                // Get referrer info from field if not set from valid UID
+                let finalNutritionistName = nutritionistName;
+                if (!nutritionistUid && referrerInput.value.trim()) {
+                    finalNutritionistName = referrerInput.value.trim();
+                }
+
                 try {
-                    await addDoc(collection(db, 'beta_waitlist'), {
-                        name: email.split('@')[0] || 'unknown',
-                        contact: email,
-                        goal: 'unknown',
-                        referrer: 'landing-page',
-                        createdAt: serverTimestamp(),
-                        userAgent: navigator.userAgent || 'unknown',
-                        referrerUrl: document.referrer || window.location.href || 'direct'
+                    await addDoc(collection(db, 'client_signups'), {
+                        nutritionist_uid: nutritionistUid,
+                        nutritionist_name: finalNutritionistName,
+                        client_name: clientName,
+                        client_phone: clientPhone,
+                        client_email: clientEmail,
+                        created_at: serverTimestamp(),
+                        userAgent: navigator.userAgent || 'unknown'
                     });
-                    statusEl.textContent = 'You are in. Watch your inbox for access.';
+
+                    statusEl.textContent = 'You\'re in! We\'ll reach out via WhatsApp shortly.';
                     statusEl.classList.add('success');
-                    waitlistForm.reset();
-                    submitButton.textContent = 'Added';
+                    signupForm.reset();
+                    submitButton.textContent = 'Joined!';
+
+                    // Keep referrer field value if it was prefilled
+                    if (nutritionistName) {
+                        referrerInput.value = `Referred by ${nutritionistName}`;
+                    }
                 } catch (error) {
-                    console.error('Waitlist submission failed', error);
+                    console.error('Signup submission failed', error);
                     statusEl.textContent = 'Unable to save right now. Please try again.';
                     statusEl.classList.add('error');
                     submitButton.textContent = 'Try again';
                 } finally {
                     setTimeout(() => {
                         submitButton.disabled = false;
-                        submitButton.textContent = 'Request Access';
-                    }, 1500);
+                        submitButton.textContent = 'Join Beta';
+                    }, 2000);
                 }
             });
         }
@@ -657,43 +777,6 @@
             observer.observe(el);
         });
 
-        // --- CUSTOM CURSOR FOLLOWER (Subtle technical feel) ---
-        // Only active on desktop for performance/UX
-        if (window.matchMedia("(pointer: fine)").matches) {
-            const cursor = document.createElement('div');
-            cursor.style.position = 'fixed';
-            cursor.style.width = '20px';
-            cursor.style.height = '20px';
-            cursor.style.border = '1px solid var(--accent)';
-            cursor.style.borderRadius = '50%';
-            cursor.style.pointerEvents = 'none';
-            cursor.style.transform = 'translate(-50%, -50%)';
-            cursor.style.zIndex = '9999';
-            cursor.style.transition = 'width 0.2s, height 0.2s, background 0.2s';
-            cursor.style.mixBlendMode = 'difference';
-            document.body.appendChild(cursor);
-
-            document.addEventListener('mousemove', (e) => {
-                cursor.style.left = e.clientX + 'px';
-                cursor.style.top = e.clientY + 'px';
-            });
-
-            // Hover effects for cursor
-            document.querySelectorAll('a, button, .testimonial-card').forEach(el => {
-                el.addEventListener('mouseenter', () => {
-                    cursor.style.width = '50px';
-                    cursor.style.height = '50px';
-                    cursor.style.background = 'var(--accent)';
-                    cursor.style.opacity = '0.5';
-                });
-                el.addEventListener('mouseleave', () => {
-                    cursor.style.width = '20px';
-                    cursor.style.height = '20px';
-                    cursor.style.background = 'transparent';
-                    cursor.style.opacity = '1';
-                });
-            });
-        }
     </script>
 </body>
 </html>
